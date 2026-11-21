@@ -4,10 +4,18 @@ import { ConfigModule } from '@nestjs/config';
 import { z } from 'zod';
 import { ReservationsController } from './reservations.controller.js';
 import { ReservationsService } from './reservations.service.js';
+import { Reservation, ReservationSchema } from './models/reservation.schema.js';
+import { ReservationsRepository } from './reservations.repository.js';
 
 @Module({
   imports: [
     DatabaseModule,
+    DatabaseModule.forFeature([
+      {
+        name: Reservation.name,
+        schema: ReservationSchema,
+      },
+    ]),
     ConfigModule.forRoot({
       isGlobal: true,
       validationSchema: z.object({
@@ -17,6 +25,6 @@ import { ReservationsService } from './reservations.service.js';
     }),
   ],
   controllers: [ReservationsController],
-  providers: [ReservationsService],
+  providers: [ReservationsService, ReservationsRepository],
 })
 export class ReservationsModule {}
