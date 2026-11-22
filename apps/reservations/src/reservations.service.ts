@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { CreateReservationDto } from './dto/create-reservation.dto.js';
 import { UpdateReservationDto } from './dto/update-reservation.dto.js';
@@ -23,10 +23,28 @@ export class ReservationsService {
     return this.reservationsRepository.findAll({});
   }
 
-  update(
+  async update(
     _id: Types.ObjectId,
     updateReservationDto: UpdateReservationDto,
   ): Promise<Reservation> {
+    const { startDate, endDate } = updateReservationDto;
+
+    if (startDate === undefined && endDate === undefined) {
+      return this.reservationsRepository.findOneAndUpdate(
+        { _id },
+        updateReservationDto,
+      );
+    }
+
+    const reservation = await this.reservationsRepository.findOne({ _id });
+
+    const finalStartDate = startDate ?? reservation.startDate;
+    const finalEndDate = endDate ?? reservation.endDate;
+
+    if (finalEndDate <= finalStartDate) {
+      throw new BadRequestException('endDate must be after startDate');
+    }
+
     return this.reservationsRepository.findOneAndUpdate(
       { _id },
       updateReservationDto,
