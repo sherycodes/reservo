@@ -1,3 +1,4 @@
+import { PaginationQueryDto } from '@app/common';
 import {
   Body,
   Controller,
@@ -6,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
@@ -28,8 +30,8 @@ export class ReservationsController {
   }
 
   @Get()
-  findAll() {
-    return this.reservationsService.findAll();
+  findAll(@Query() query: PaginationQueryDto) {
+    return this.reservationsService.findAll(query);
   }
 
   @Patch(':id')

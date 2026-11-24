@@ -1,6 +1,7 @@
 import { Model, Types, QueryFilter } from 'mongoose';
 import { AbstractDocument } from './abstract.schema.js';
 import { Logger, NotFoundException } from '@nestjs/common';
+import { PaginationQueryDto } from '../dto/pagination-query.dto.js';
 
 export abstract class AbstractRepository<TDocument extends AbstractDocument> {
   protected abstract readonly logger: Logger;
@@ -28,8 +29,24 @@ export abstract class AbstractRepository<TDocument extends AbstractDocument> {
     return document;
   }
 
-  async findAll(filter: QueryFilter<TDocument>): Promise<TDocument[]> {
-    return this.model.find(filter).lean<TDocument[]>();
+  async findAll(
+    filter: QueryFilter<TDocument>,
+    paginationQueryDto: PaginationQueryDto,
+  ): Promise<{ data: TDocument[]; total: number }> {
+    const { page, limit } = paginationQueryDto;
+    const options = {
+      sort: { _id: -1 },
+      skip: (page - 1) * limit,
+      limit,
+      lean: true,
+    };
+    const [documents, total] = await this.model.findAndCount(
+      filter,
+      null,
+      options,
+    );
+
+    return { data: documents, total };
   }
 
   async findOneAndUpdate(

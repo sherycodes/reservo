@@ -16,7 +16,7 @@ class TestRepository extends AbstractRepository<TestDocument> {
 
 type ModelMock = Mock & {
   findOne: Mock;
-  find: Mock;
+  findAndCount: Mock;
   findOneAndUpdate: Mock;
   findOneAndDelete: Mock;
 };
@@ -29,7 +29,7 @@ describe('AbstractRepository', () => {
     vi.clearAllMocks();
     model = Object.assign(vi.fn(), {
       findOne: vi.fn(),
-      find: vi.fn(),
+      findAndCount: vi.fn(),
       findOneAndUpdate: vi.fn(),
       findOneAndDelete: vi.fn(),
     });
@@ -62,20 +62,21 @@ describe('AbstractRepository', () => {
   });
 
   describe('findAll', () => {
-    it('returns all the documents', async () => {
-      const objectId1 = new Types.ObjectId();
-      const objectId2 = new Types.ObjectId();
+    it('returns paginated documents', async () => {
       const documents = [
-        { _id: objectId1, name: 'Test Document 1' },
-        { _id: objectId2, name: 'Test Document 2' },
+        { _id: new Types.ObjectId(), name: 'Test Document 3' },
+        { _id: new Types.ObjectId(), name: 'Test Document 4' },
       ];
-      const fakeLean = vi.fn().mockResolvedValue(documents);
-      model.find.mockReturnValue({ lean: fakeLean });
+      model.findAndCount.mockResolvedValue([documents, 4]);
 
-      const result = await repository.findAll({});
+      const result = await repository.findAll({}, { page: 2, limit: 2 });
 
-      expect(result).toEqual(documents);
-      expect(model.find).toHaveBeenCalledWith({});
+      expect(result).toEqual({ data: documents, total: 4 });
+      expect(model.findAndCount).toHaveBeenCalledWith(
+        {},
+        null,
+        expect.objectContaining({ skip: 2, limit: 2 }),
+      );
     });
   });
 
