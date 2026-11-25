@@ -4,16 +4,35 @@ services:
       context: .
       dockerfile: apps/reservations/Dockerfile
       target: development
-    command: 'pnpm run start:dev'
+    command: pnpm run start:dev
     env_file:
       - apps/reservations/.env
     environment:
-      MONGO_URI: mongodb://mongodb:27017/reservo
+      MONGO_URI: mongodb://mongodb:27017/reservations
     depends_on:
       mongodb:
         condition: service_healthy
     ports:
       - '3000:3000'
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+
+  auth:
+    build:
+      context: .
+      dockerfile: apps/auth/Dockerfile
+      target: development
+    command: pnpm run start:dev auth
+    env_file:
+      - ./apps/auth/.env
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/auth
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - '3001:3001'
     volumes:
       - .:/usr/src/app
       - /usr/src/app/node_modules
