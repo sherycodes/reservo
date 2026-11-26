@@ -1,3 +1,4 @@
+import { type UserDto } from '@app/common';
 import {
   ConflictException,
   Injectable,
@@ -6,6 +7,7 @@ import {
 } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 import { CreateUserDto } from './dto/create-user.dto.js';
+import { GetUserDto } from './dto/get-user.dto.js';
 import { User } from './models/user.schema.js';
 import { UsersRepository } from './users.repository.js';
 
@@ -15,16 +17,17 @@ const SALT_ROUNDS = 12;
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
-  async create(data: CreateUserDto): Promise<User> {
+  async create(data: CreateUserDto): Promise<UserDto> {
     await this.ensureEmailIsAvailable(data.email);
     const hashedPassword = await this.hashPassword(data.password);
-    return this.usersRepository.create({ ...data, password: hashedPassword });
+    const user = await this.usersRepository.create({
+      email: data.email,
+      password: hashedPassword,
+    });
+    return this.toUserDto(user);
   }
 
-  async verifyUser(
-    email: string,
-    password: string,
-  ): Promise<Omit<User, 'password'>> {
+  async verifyUser(email: string, password: string): Promise<UserDto> {
     const user = await this.usersRepository.findByEmailWithPassword(email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -35,13 +38,20 @@ export class UsersService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const { password: _userPassword, ...result } = user;
-    return result;
+    return this.toUserDto(user);
+  }
+
+  async getUser(getUserDto: GetUserDto): Promise<UserDto> {
+    const user = await this.usersRepository.findOne(getUserDto);
+    return this.toUserDto(user);
+  }
+
+  private toUserDto(user: User): UserDto {
+    return { _id: user._id.toHexString(), email: user.email };
   }
 
   private async hashPassword(password: string): Promise<string> {
-    const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
-    return hashedPassword;
+    return bcrypt.hash(password, SALT_ROUNDS);
   }
 
   private async ensureEmailIsAvailable(email: string): Promise<void> {

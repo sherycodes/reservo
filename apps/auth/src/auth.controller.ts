@@ -1,10 +1,9 @@
 import { CurrentUser, type UserDto } from '@app/common';
 import { Controller, Post, Res, UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { type Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { LocalAuthGuard } from './guards/local-auth.guard.js';
-import { ConfigService } from '@nestjs/config';
-import { config } from 'zod/v4/core';
 
 @Controller('auth')
 export class AuthController {

@@ -7,6 +7,7 @@ import { PassportModule } from '@nestjs/passport';
 import { z } from 'zod';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -44,6 +45,7 @@ import { UsersModule } from './users/users.module.js';
   providers: [
     AuthService,
     LocalStrategy,
+    JwtStrategy,
     {
       provide: APP_FILTER,
       useClass: AllExceptionsFilter,
