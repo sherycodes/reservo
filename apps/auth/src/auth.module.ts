@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { z } from 'zod';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -25,12 +26,26 @@ import { UsersModule } from './users/users.module.js';
           .string()
           .min(32, 'JWT_SECRET requires at least 32 characters'),
         JWT_EXPIRATION: z.coerce.number<number>().min(1).default(3600),
+        THROTTLE_LIMIT: z.coerce.number<number>().min(1).default(5),
+        THROTTLE_TTL: z.coerce.number<number>().min(1).default(900000),
         PORT: z.coerce.number<number>().min(1).max(65535).default(3001),
       }),
     }),
     LoggerModule,
     UsersModule,
     PassportModule,
+    ThrottlerModule.forRootAsync({
+      useFactory: (configService: ConfigService) => ({
+        throttlers: [
+          {
+            limit: configService.getOrThrow<number>('THROTTLE_LIMIT'),
+            ttl: configService.getOrThrow<number>('THROTTLE_TTL'),
+          },
+        ],
+        errorMessage: 'Too many requests. Please try again later.',
+      }),
+      inject: [ConfigService],
+    }),
     JwtModule.registerAsync({
       useFactory: (configService: ConfigService) => ({
         secret: configService.getOrThrow<string>('JWT_SECRET'),

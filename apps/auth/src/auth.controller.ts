@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { type Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { LocalAuthGuard } from './guards/local-auth.guard.js';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -12,7 +13,7 @@ export class AuthController {
     private readonly configService: ConfigService,
   ) {}
 
-  @UseGuards(LocalAuthGuard)
+  @UseGuards(ThrottlerGuard, LocalAuthGuard)
   @Post('login')
   async login(
     @CurrentUser() user: UserDto,
