@@ -1,4 +1,4 @@
-export type PaginatedQueryResponse<T> = {
+export interface PaginatedQueryResponse<T> {
   data: T[];
   meta: {
     limit: number;
@@ -6,4 +6,9 @@ export type PaginatedQueryResponse<T> = {
     total: number;
     totalPages: number;
   };
-};
+}
+
+export interface UserDto {
+  _id: string;
+  email: string;
+}

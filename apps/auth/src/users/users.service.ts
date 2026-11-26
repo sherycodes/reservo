@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -18,6 +19,24 @@ export class UsersService {
     await this.ensureEmailIsAvailable(data.email);
     const hashedPassword = await this.hashPassword(data.password);
     return this.usersRepository.create({ ...data, password: hashedPassword });
+  }
+
+  async verifyUser(
+    email: string,
+    password: string,
+  ): Promise<Omit<User, 'password'>> {
+    const user = await this.usersRepository.findByEmailWithPassword(email);
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const { password: _userPassword, ...result } = user;
+    return result;
   }
 
   private async hashPassword(password: string): Promise<string> {

@@ -11,4 +11,8 @@ export class UsersRepository extends AbstractRepository<User> {
   constructor(@InjectModel(User.name) usersModel: Model<User>) {
     super(usersModel);
   }
+
+  async findByEmailWithPassword(email: string): Promise<User | null> {
+    return this.model.findOne({ email }).select('+password').lean<User>();
+  }
 }

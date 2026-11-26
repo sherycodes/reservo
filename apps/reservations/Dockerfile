@@ -16,6 +16,8 @@ RUN pnpm build reservations
 
 FROM node:22-alpine AS production
 
+ENV NODE_ENV=production
+
 WORKDIR /usr/src/app
 
 RUN corepack enable pnpm
