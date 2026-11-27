@@ -1,4 +1,9 @@
-import { PaginationQueryDto } from '@app/common';
+import {
+  AuthServiceGuard,
+  CurrentUser,
+  PaginationQueryDto,
+  type UserDto,
+} from '@app/common';
 import {
   Body,
   Controller,
@@ -8,6 +13,7 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
@@ -15,13 +21,14 @@ import { CreateReservationDto } from './dto/create-reservation.dto.js';
 import { UpdateReservationDto } from './dto/update-reservation.dto.js';
 import { ReservationsService } from './reservations.service.js';
 
+@UseGuards(AuthServiceGuard)
 @Controller('reservations')
 export class ReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
 
   @Post()
-  create(@Body() data: CreateReservationDto) {
-    return this.reservationsService.create(data);
+  create(@Body() data: CreateReservationDto, @CurrentUser() user: UserDto) {
+    return this.reservationsService.create(data, user._id);
   }
 
   @Get(':id')

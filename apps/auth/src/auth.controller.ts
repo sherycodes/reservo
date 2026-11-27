@@ -1,10 +1,12 @@
 import { CurrentUser, type UserDto } from '@app/common';
 import { Controller, Post, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { MessagePattern, Payload } from '@nestjs/microservices';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { type Response } from 'express';
 import { AuthService } from './auth.service.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { LocalAuthGuard } from './guards/local-auth.guard.js';
-import { ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -29,5 +31,11 @@ export class AuthController {
     });
 
     return user;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @MessagePattern('authenticate')
+  authenticate(@Payload() payload: { user: UserDto }) {
+    return payload.user;
   }
 }

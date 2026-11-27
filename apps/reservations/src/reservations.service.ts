@@ -12,8 +12,15 @@ export class ReservationsService {
     private readonly reservationsRepository: ReservationsRepository,
   ) {}
 
-  create(createReservationDto: CreateReservationDto): Promise<Reservation> {
-    return this.reservationsRepository.create(createReservationDto);
+  create(
+    createReservationDto: CreateReservationDto,
+    userId: string,
+  ): Promise<Reservation> {
+    return this.reservationsRepository.create({
+      startDate: createReservationDto.startDate,
+      endDate: createReservationDto.endDate,
+      userId,
+    });
   }
 
   findOne(_id: Types.ObjectId): Promise<Reservation> {

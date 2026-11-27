@@ -1,7 +1,13 @@
-import { AllExceptionsFilter, DatabaseModule, LoggerModule } from '@app/common';
+import {
+  AllExceptionsFilter,
+  AUTH_SERVICE,
+  DatabaseModule,
+  LoggerModule,
+} from '@app/common';
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
+import { ClientsModule, Transport } from '@nestjs/microservices';
 import { z } from 'zod';
 import { Reservation, ReservationSchema } from './models/reservation.schema.js';
 import { ReservationsController } from './reservations.controller.js';
@@ -22,9 +28,24 @@ import { ReservationsService } from './reservations.service.js';
       envFilePath: 'apps/reservations/.env',
       validationSchema: z.object({
         MONGO_URI: z.string().min(1, { message: 'MONGO_URI is required' }),
-        PORT: z.coerce.number<number>().min(1).max(65535).default(3000),
+        HTTP_PORT: z.coerce.number<number>().min(1).max(65535).default(3000),
+        AUTH_PORT: z.coerce.number<number>().min(1).max(65535).default(3002),
+        AUTH_HOST: z.string().min(1, { message: 'AUTH_HOST is required' }),
       }),
     }),
+    ClientsModule.registerAsync([
+      {
+        name: AUTH_SERVICE,
+        useFactory: async (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.getOrThrow<string>('AUTH_HOST'),
+            port: configService.getOrThrow<number>('AUTH_PORT'),
+          },
+        }),
+        inject: [ConfigService],
+      },
+    ]),
     LoggerModule,
   ],
   controllers: [ReservationsController],
