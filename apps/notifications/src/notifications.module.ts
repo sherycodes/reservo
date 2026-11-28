@@ -11,7 +11,7 @@ import { NotificationsService } from './notifications.service.js';
       isGlobal: true,
       envFilePath: 'apps/notifications/.env',
       validationSchema: z.object({
-        PORT: z.coerce.number<number>().min(1).max(65535).default(3005),
+        RABBITMQ_URI: z.string().min(1, 'RABBITMQ_URI is required'),
         GOOGLE_OAUTH_CLIENT_ID: z
           .string()
           .min(1, 'GOOGLE_OAUTH_CLIENT_ID is required'),

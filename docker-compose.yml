@@ -50,9 +50,10 @@ services:
     env_file:
       - apps/payments/.env
     environment:
-      # Docker Desktop's network is slow to connect out; Node's default
-      # 250ms per address makes calls to Stripe fail at random.
       NODE_OPTIONS: --network-family-autoselection-attempt-timeout=2000
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     volumes:
       - .:/usr/src/app
       - /usr/src/app/node_modules
@@ -66,8 +67,10 @@ services:
     env_file:
       - apps/notifications/.env
     environment:
-      # Same as payments: calls to Google time out at random otherwise.
       NODE_OPTIONS: --network-family-autoselection-attempt-timeout=2000
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     volumes:
       - .:/usr/src/app
       - /usr/src/app/node_modules
@@ -87,5 +90,21 @@ services:
     volumes:
       - mongodb-data:/data/db
 
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
 volumes:
   mongodb-data:
+  rabbitmq-data:
