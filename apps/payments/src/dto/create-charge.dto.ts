@@ -1,7 +1,7 @@
-import { type PaymentIntentDto } from '@app/common';
-import { IsInt, IsNotEmpty, IsString, Min } from 'class-validator';
+import { type CreateChargePayload } from '@app/common';
+import { IsEmail, IsInt, IsNotEmpty, IsString, Min } from 'class-validator';
 
-export class CreateChargeDto implements PaymentIntentDto {
+export class CreateChargeDto implements CreateChargePayload {
   @IsString()
   @IsNotEmpty()
   reservationId: string;
@@ -13,4 +13,7 @@ export class CreateChargeDto implements PaymentIntentDto {
   @IsString()
   @IsNotEmpty()
   paymentMethodId: string;
+
+  @IsEmail()
+  email: string;
 }

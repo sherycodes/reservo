@@ -1,17 +1,25 @@
-import { type CreateChargeResponse } from '@app/common';
-import { HttpStatus, Injectable } from '@nestjs/common';
+import {
+  NOTIFICATIONS_SERVICE,
+  type CreateChargePayload,
+  type CreateChargeResponse,
+  type NotifyEmailPayload,
+} from '@app/common';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { RpcException } from '@nestjs/microservices';
+import { ClientProxy, RpcException } from '@nestjs/microservices';
 import Stripe from 'stripe';
-import { CreateChargeDto } from './dto/create-charge.dto.js';
 
 @Injectable()
 export class PaymentsService {
   private readonly stripe: Stripe;
 
-  constructor(configService: ConfigService) {
+  constructor(
+    @Inject(NOTIFICATIONS_SERVICE)
+    private readonly notificationsService: ClientProxy,
+    private readonly configService: ConfigService,
+  ) {
     this.stripe = new Stripe(
-      configService.getOrThrow<string>('STRIPE_SECRET_KEY'),
+      this.configService.getOrThrow<string>('STRIPE_SECRET_KEY'),
     );
   }
 
@@ -19,7 +27,8 @@ export class PaymentsService {
     reservationId,
     amount,
     paymentMethodId,
-  }: CreateChargeDto): Promise<CreateChargeResponse> {
+    email,
+  }: CreateChargePayload): Promise<CreateChargeResponse> {
     try {
       const paymentIntent = await this.stripe.paymentIntents.create(
         {
@@ -39,6 +48,11 @@ export class PaymentsService {
       if (paymentIntent.status !== 'succeeded') {
         throw this.paymentFailed(`Payment ${paymentIntent.status}`);
       }
+
+      this.notificationsService.emit<void, NotifyEmailPayload>('notify_email', {
+        email,
+        text: `Your payment of $${(amount / 100).toFixed(2)} was successful. Your reservation (ID: ${reservationId}) is confirmed. Thank you for booking with Reservo!`,
+      });
 
       return { paymentIntentId: paymentIntent.id };
     } catch (err) {

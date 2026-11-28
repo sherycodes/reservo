@@ -1,9 +1,10 @@
 import {
-  CreateChargeResponse,
-  PaginationQueryDto,
-  PAYMENTS_SERVICE,
+  type CreateChargeResponse,
   type PaginatedQueryResponse,
-  type PaymentIntentDto,
+  PaginationQueryDto,
+  type CreateChargePayload,
+  PAYMENTS_SERVICE,
+  type AuthUser,
 } from '@app/common';
 import {
   BadRequestException,
@@ -67,7 +68,7 @@ export class ReservationsService {
 
   async create(
     createReservationDto: CreateReservationDto,
-    userId: string,
+    { email, _id: userId }: AuthUser,
   ): Promise<Reservation> {
     const reservation = await this.reservationsRepository.create({
       startDate: createReservationDto.startDate,
@@ -85,10 +86,11 @@ export class ReservationsService {
     try {
       charge = await firstValueFrom(
         this.paymentsService
-          .send<CreateChargeResponse, PaymentIntentDto>('create_charge', {
+          .send<CreateChargeResponse, CreateChargePayload>('create_charge', {
             reservationId: reservation._id.toHexString(),
             amount,
             paymentMethodId: createReservationDto.paymentMethodId,
+            email,
           })
           .pipe(timeout(10000)),
       );

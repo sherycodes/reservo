@@ -8,17 +8,23 @@ export interface PaginatedQueryResponse<T> {
   };
 }
 
-export interface UserDto {
+export interface AuthUser {
   _id: string;
   email: string;
 }
 
-export interface PaymentIntentDto {
+export interface CreateChargePayload {
   reservationId: string;
   amount: number;
   paymentMethodId: string;
+  email: string;
 }
 
 export interface CreateChargeResponse {
   paymentIntentId: string;
+}
+
+export interface NotifyEmailPayload {
+  email: string;
+  text: string;
 }

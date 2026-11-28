@@ -18,10 +18,17 @@
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": false,
-    "types": ["vitest/globals", "node"],
+    "types": [
+      "vitest/globals",
+      "node"
+    ],
     "paths": {
-      "@app/common": ["./libs/common/src/index.ts"],
-      "@app/common/*": ["./libs/common/src/*"]
+      "@app/common": [
+        "./libs/common/src/index.ts"
+      ],
+      "@app/common/*": [
+        "./libs/common/src/*"
+      ]
     }
   },
   "files": [],
@@ -34,6 +41,9 @@
     },
     {
       "path": "./apps/payments/tsconfig.app.json"
+    },
+    {
+      "path": "./apps/notifications/tsconfig.app.json"
     },
     {
       "path": "./tsconfig.spec.json"

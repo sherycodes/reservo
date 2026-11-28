@@ -2,7 +2,7 @@ import {
   AuthServiceGuard,
   CurrentUser,
   PaginationQueryDto,
-  type UserDto,
+  type AuthUser,
 } from '@app/common';
 import {
   Body,
@@ -27,8 +27,8 @@ export class ReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
 
   @Post()
-  create(@Body() data: CreateReservationDto, @CurrentUser() user: UserDto) {
-    return this.reservationsService.create(data, user._id);
+  create(@Body() data: CreateReservationDto, @CurrentUser() user: AuthUser) {
+    return this.reservationsService.create(data, user);
   }
 
   @Get(':id')

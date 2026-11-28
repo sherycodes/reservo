@@ -1,4 +1,4 @@
-import { type UserDto } from '@app/common';
+import { type AuthUser } from '@app/common';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
@@ -11,7 +11,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async login(user: UserDto) {
+  async login(user: AuthUser) {
     const payload: TokenPayload = { userId: user._id };
     const expires = new Date();
 

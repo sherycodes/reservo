@@ -49,8 +49,25 @@ services:
     command: pnpm run start:dev payments
     env_file:
       - apps/payments/.env
-    ports:
-      - '3003:3003'
+    environment:
+      # Docker Desktop's network is slow to connect out; Node's default
+      # 250ms per address makes calls to Stripe fail at random.
+      NODE_OPTIONS: --network-family-autoselection-attempt-timeout=2000
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+
+  notifications:
+    build:
+      context: .
+      dockerfile: apps/notifications/Dockerfile
+      target: development
+    command: pnpm run start:dev notifications
+    env_file:
+      - apps/notifications/.env
+    environment:
+      # Same as payments: calls to Google time out at random otherwise.
+      NODE_OPTIONS: --network-family-autoselection-attempt-timeout=2000
     volumes:
       - .:/usr/src/app
       - /usr/src/app/node_modules

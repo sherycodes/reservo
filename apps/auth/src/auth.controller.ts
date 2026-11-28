@@ -1,4 +1,4 @@
-import { CurrentUser, type UserDto } from '@app/common';
+import { CurrentUser, type AuthUser } from '@app/common';
 import { Controller, Post, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MessagePattern, Payload } from '@nestjs/microservices';
@@ -18,7 +18,7 @@ export class AuthController {
   @UseGuards(ThrottlerGuard, LocalAuthGuard)
   @Post('login')
   async login(
-    @CurrentUser() user: UserDto,
+    @CurrentUser() user: AuthUser,
     @Res({ passthrough: true }) res: Response,
   ) {
     const { token, expires } = await this.authService.login(user);
@@ -35,7 +35,7 @@ export class AuthController {
 
   @UseGuards(JwtAuthGuard)
   @MessagePattern('authenticate')
-  authenticate(@Payload() payload: { user: UserDto }) {
+  authenticate(@Payload() payload: { user: AuthUser }) {
     return payload.user;
   }
 }

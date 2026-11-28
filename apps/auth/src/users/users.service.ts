@@ -1,4 +1,4 @@
-import { type UserDto } from '@app/common';
+import { type AuthUser } from '@app/common';
 import {
   ConflictException,
   Injectable,
@@ -17,17 +17,17 @@ const SALT_ROUNDS = 12;
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
-  async create(data: CreateUserDto): Promise<UserDto> {
+  async create(data: CreateUserDto): Promise<AuthUser> {
     await this.ensureEmailIsAvailable(data.email);
     const hashedPassword = await this.hashPassword(data.password);
     const user = await this.usersRepository.create({
       email: data.email,
       password: hashedPassword,
     });
-    return this.toUserDto(user);
+    return this.toAuthUser(user);
   }
 
-  async verifyUser(email: string, password: string): Promise<UserDto> {
+  async verifyUser(email: string, password: string): Promise<AuthUser> {
     const user = await this.usersRepository.findByEmailWithPassword(email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -38,15 +38,15 @@ export class UsersService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    return this.toUserDto(user);
+    return this.toAuthUser(user);
   }
 
-  async getUser(getUserDto: GetUserDto): Promise<UserDto> {
+  async getUser(getUserDto: GetUserDto): Promise<AuthUser> {
     const user = await this.usersRepository.findOne(getUserDto);
-    return this.toUserDto(user);
+    return this.toAuthUser(user);
   }
 
-  private toUserDto(user: User): UserDto {
+  private toAuthUser(user: User): AuthUser {
     return { _id: user._id.toHexString(), email: user.email };
   }
 

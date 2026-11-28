@@ -1,4 +1,4 @@
-import { type UserDto } from '@app/common';
+import { type AuthUser } from '@app/common';
 import {
   Injectable,
   NotFoundException,
@@ -25,7 +25,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate({ userId }: TokenPayload): Promise<UserDto> {
+  async validate({ userId }: TokenPayload): Promise<AuthUser> {
     try {
       return await this.usersService.getUser({ _id: userId });
     } catch (err) {
