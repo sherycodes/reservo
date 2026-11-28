@@ -40,6 +40,9 @@ import { ReservationsService } from './reservations.service.js';
           .min(1)
           .max(65535)
           .default(3004),
+        PRICE_PER_NIGHT: z.coerce
+          .number<number>()
+          .min(1, 'PRICE_PER_NIGHT is required'),
       }),
     }),
     ClientsModule.registerAsync([

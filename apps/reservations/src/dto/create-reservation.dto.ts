@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsDate } from 'class-validator';
+import { IsDate, IsNotEmpty, IsString } from 'class-validator';
 import { IsAfter } from '../decorators/is-after.decorator.js';
 
 export class CreateReservationDto {
@@ -11,4 +11,8 @@ export class CreateReservationDto {
   @Type(() => Date)
   @IsAfter('startDate')
   endDate: Date;
+
+  @IsString()
+  @IsNotEmpty()
+  paymentMethodId: string;
 }

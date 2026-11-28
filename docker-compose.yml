@@ -12,6 +12,10 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
+      auth:
+        condition: service_started
+      payments:
+        condition: service_started
     ports:
       - '3000:3000'
     volumes:
