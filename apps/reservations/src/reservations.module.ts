@@ -3,6 +3,7 @@ import {
   AUTH_SERVICE,
   DatabaseModule,
   LoggerModule,
+  PAYMENTS_SERVICE,
 } from '@app/common';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -31,6 +32,14 @@ import { ReservationsService } from './reservations.service.js';
         HTTP_PORT: z.coerce.number<number>().min(1).max(65535).default(3000),
         AUTH_PORT: z.coerce.number<number>().min(1).max(65535).default(3002),
         AUTH_HOST: z.string().min(1, { message: 'AUTH_HOST is required' }),
+        PAYMENTS_HOST: z
+          .string()
+          .min(1, { message: 'PAYMENTS_HOST is required' }),
+        PAYMENTS_PORT: z.coerce
+          .number<number>()
+          .min(1)
+          .max(65535)
+          .default(3004),
       }),
     }),
     ClientsModule.registerAsync([
@@ -41,6 +50,17 @@ import { ReservationsService } from './reservations.service.js';
           options: {
             host: configService.getOrThrow<string>('AUTH_HOST'),
             port: configService.getOrThrow<number>('AUTH_PORT'),
+          },
+        }),
+        inject: [ConfigService],
+      },
+      {
+        name: PAYMENTS_SERVICE,
+        useFactory: async (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.getOrThrow<string>('PAYMENTS_HOST'),
+            port: configService.getOrThrow<number>('PAYMENTS_PORT'),
           },
         }),
         inject: [ConfigService],

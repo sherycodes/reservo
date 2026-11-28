@@ -20,6 +20,7 @@ export class ReservationsService {
       startDate: createReservationDto.startDate,
       endDate: createReservationDto.endDate,
       userId,
+      status: 'pending',
     });
   }
 

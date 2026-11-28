@@ -33,6 +33,9 @@
       "path": "./apps/auth/tsconfig.app.json"
     },
     {
+      "path": "./apps/payments/tsconfig.app.json"
+    },
+    {
       "path": "./tsconfig.spec.json"
     }
   ]

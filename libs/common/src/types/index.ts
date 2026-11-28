@@ -12,3 +12,13 @@ export interface UserDto {
   _id: string;
   email: string;
 }
+
+export interface PaymentIntentDto {
+  reservationId: string;
+  amount: number;
+  paymentMethodId: string;
+}
+
+export interface CreateChargeResponse {
+  paymentIntentId: string;
+}
