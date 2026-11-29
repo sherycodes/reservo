@@ -4,15 +4,16 @@ WORKDIR /usr/src/app
 
 RUN corepack enable pnpm
 
-COPY package.json ./
-COPY pnpm-lock.yaml .
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/auth/package.json apps/auth/
 
 RUN pnpm install --frozen-lockfile
 
-COPY . .
+COPY tsconfig.json nest-cli.json ./
+COPY apps/auth apps/auth
+COPY libs libs
 
 RUN pnpm build auth
-
 
 FROM node:22-alpine AS production
 
@@ -23,8 +24,7 @@ WORKDIR /usr/src/app
 
 RUN corepack enable pnpm
 
-COPY package.json ./
-COPY pnpm-lock.yaml .
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 RUN pnpm install --prod --frozen-lockfile
 

@@ -4,12 +4,14 @@ WORKDIR /usr/src/app
 
 RUN corepack enable pnpm
 
-COPY package.json ./
-COPY pnpm-lock.yaml .
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/payments/package.json apps/payments/
 
 RUN pnpm install --frozen-lockfile
 
-COPY . .
+COPY tsconfig.json nest-cli.json ./
+COPY apps/payments apps/payments
+COPY libs libs
 
 RUN pnpm build payments
 
@@ -23,8 +25,7 @@ WORKDIR /usr/src/app
 
 RUN corepack enable pnpm
 
-COPY package.json ./
-COPY pnpm-lock.yaml .
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 RUN pnpm install --prod --frozen-lockfile
 

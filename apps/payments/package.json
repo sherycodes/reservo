@@ -1,0 +1,9 @@
+{
+  "name": "payments",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "stripe": "^23.2.0"
+  }
+}

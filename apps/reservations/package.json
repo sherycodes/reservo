@@ -1,0 +1,9 @@
+{
+  "name": "reservations",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@nestjs/mapped-types": "^12.0.1"
+  }
+}
