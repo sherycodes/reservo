@@ -9,7 +9,7 @@ COPY apps/payments/package.json apps/payments/
 
 RUN pnpm install --frozen-lockfile
 
-COPY tsconfig.json nest-cli.json ./
+COPY tsconfig.json nest-cli.json rspack.config.js ./
 COPY apps/payments apps/payments
 COPY libs libs
 

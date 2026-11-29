@@ -9,7 +9,7 @@ COPY apps/auth/package.json apps/auth/
 
 RUN pnpm install --frozen-lockfile
 
-COPY tsconfig.json nest-cli.json ./
+COPY tsconfig.json nest-cli.json rspack.config.js ./
 COPY apps/auth apps/auth
 COPY libs libs
 

@@ -9,7 +9,7 @@ COPY apps/reservations/package.json apps/reservations/
 
 RUN pnpm install --frozen-lockfile
 
-COPY tsconfig.json nest-cli.json ./
+COPY tsconfig.json nest-cli.json rspack.config.js ./
 COPY apps/reservations apps/reservations
 COPY libs libs
 

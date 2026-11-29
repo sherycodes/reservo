@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: payments
+  name: payments
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payments
+  template:
+    metadata:
+      labels:
+        app: payments
+    spec:
+      containers:
+        - image: sherycodes/payments:1.0.1
+          name: payments
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3004
+          env:
+            - name: STRIPE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: stripe
+                  key: apiKey
+            - name: HTTP_PORT
+              value: '3003'
+            - name: TCP_PORT
+              value: '3004'
+            - name: RABBITMQ_URI
+              value: amqp://rabbitmq:5672
+            - name: NODE_OPTIONS
+              value: --network-family-autoselection-attempt-timeout=2000

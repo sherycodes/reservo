@@ -9,7 +9,7 @@ COPY apps/notifications/package.json apps/notifications/
 
 RUN pnpm install --frozen-lockfile
 
-COPY tsconfig.json nest-cli.json ./
+COPY tsconfig.json nest-cli.json rspack.config.js ./
 COPY apps/notifications apps/notifications
 COPY libs libs
 
