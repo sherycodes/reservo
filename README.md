@@ -1,132 +1,228 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Reservo
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Reservo is a small booking app I built to learn microservices with NestJS. You sign up, pick your dates, pay with a card (Stripe test mode) and get a confirmation email.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+I followed Michael Guay's NestJS microservices course for the base, but I did some parts my own way. For example I used RabbitMQ only for notifications, I run Kubernetes locally instead of GCP and I added a Next.js frontend. I wrote down the reasons for the bigger choices in [DECISIONS.md](DECISIONS.md).
 
-## Description
+## Screenshots
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+| Log in                                | Sign up                                 |
+| ------------------------------------- | --------------------------------------- |
+| ![Log in](docs/screenshots/login.png) | ![Sign up](docs/screenshots/signup.png) |
 
-## Project setup
+| My reservations                                       | New reservation                                          |
+| ----------------------------------------------------- | -------------------------------------------------------- |
+| ![My reservations](docs/screenshots/reservations.png) | ![New reservation](docs/screenshots/new-reservation.png) |
 
-```bash
-$ pnpm install
+## How it works
+
+There are four NestJS services and one Next.js app.
+
+- **auth** - sign up, log in, log out. The JWT is saved in an httpOnly cookie. Other services ask auth over TCP to check the token.
+- **reservations** - create and list reservations. It saves the reservation as `pending`, asks payments to charge the card and then marks it `success` or `failed`.
+- **payments** - charges the card with Stripe. After a successful payment it puts an email message in RabbitMQ.
+- **notifications** - reads from the RabbitMQ queue and sends the email with Gmail (nodemailer + OAuth2). The message is acked only after the email is sent, so if sending fails it goes back to the queue.
+- **frontend** - Next.js app with login, sign up, my reservations and the booking page with the Stripe card field.
+
+```
+browser ──► Ingress (localhost)
+              ├── /api/auth, /api/users ──► auth
+              ├── /api/reservations ──────► reservations
+              └── everything else ────────► frontend
+
+reservations ──TCP──► auth          (who is this user?)
+reservations ──TCP──► payments      (charge the card)
+payments ──RabbitMQ──► notifications ──► Gmail
 ```
 
-## Compile and run the project
+Auth and reservations each have their own database on MongoDB Atlas. In Docker Compose they use a local MongoDB container instead.
 
-```bash
-# development
-$ pnpm run start
+## Tech stack
 
-# watch mode
-$ pnpm run start:dev
+- NestJS 12 (ESM), pnpm workspace, rspack build, Vitest, oxlint
+- MongoDB with Mongoose
+- TCP for request-response between services, RabbitMQ for notifications
+- Stripe for payments, nodemailer with Gmail for emails
+- Next.js 16, Tailwind, shadcn/ui, axios
+- Docker, Docker Compose, Kubernetes (Docker Desktop), Helm, ingress-nginx
+- GitHub Actions to lint, test, build and push images to Docker Hub
 
-# production mode
-$ pnpm run start:prod
+## Project structure
+
+```
+apps/
+  auth/            auth service (+ users)
+  reservations/    reservations service
+  payments/        payments service
+  notifications/   notifications service
+libs/common/       shared code (database, auth guard, logger, types, constants)
+frontend/          Next.js app
+k8s/reservo/       Helm chart
+docs/screenshots/  images for this readme
 ```
 
-## Run tests
+Shared packages are in the root `package.json`. Each app has its own `package.json` with only the packages that app needs (for example `stripe` is only in payments).
+
+## Running with Docker Compose
+
+This is the easiest way to run the backend while developing. It runs all four services in watch mode with a local MongoDB and RabbitMQ.
+
+1. Install Node 22 and pnpm, then run `pnpm install`.
+2. Create a `.env` file in every app folder (see the list below).
+3. Start everything:
 
 ```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+docker compose up -d --build
 ```
 
-## Deployment
+Reservations is on `http://localhost:3000` and auth is on `http://localhost:3001`. The RabbitMQ dashboard is on `http://localhost:15672` (guest / guest).
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+The frontend is made for the Kubernetes setup (it calls the API on `/api` through the Ingress), so for the full app with frontend use the Kubernetes steps below.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Environment variables
+
+**apps/auth/.env**
+
+```
+MONGO_URI=mongodb://localhost:27018/auth
+JWT_SECRET=           # at least 32 characters
+JWT_EXPIRATION=3600
+HTTP_PORT=3001
+TCP_PORT=3002
+```
+
+**apps/reservations/.env**
+
+```
+MONGO_URI=mongodb://localhost:27018/reservations
+HTTP_PORT=3000
+AUTH_HOST=auth
+AUTH_PORT=3002
+PAYMENTS_HOST=payments
+PAYMENTS_PORT=3004
+PRICE_PER_NIGHT=10000  # in cents
+```
+
+**apps/payments/.env**
+
+```
+HTTP_PORT=3003
+TCP_PORT=3004
+STRIPE_SECRET_KEY=sk_test_...
+RABBITMQ_URI=amqp://rabbitmq:5672
+```
+
+**apps/notifications/.env**
+
+```
+GOOGLE_OAUTH_CLIENT_ID=
+GOOGLE_OAUTH_CLIENT_SECRET=
+GOOGLE_OAUTH_REFRESH_TOKEN=
+SMTP_USER=             # the Gmail address that sends the emails
+RABBITMQ_URI=amqp://rabbitmq:5672
+```
+
+For the Google values I made an OAuth client in Google Cloud and got the refresh token from the OAuth Playground. While the app is in testing mode you have to add your Gmail as a test user, and the refresh token expires after 7 days.
+
+**frontend/.env.local** (copy from `frontend/.env.example`)
+
+```
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+NEXT_PUBLIC_PRICE_PER_NIGHT_CENTS=10000
+```
+
+## Running on Kubernetes
+
+I run it on the Kubernetes that comes with Docker Desktop. I wanted to deploy to GCP like in the course but the free trial needed a prepayment, so I kept it local.
+
+**1. Install ingress-nginx** (only once)
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+helm upgrade --install ingress-nginx ingress-nginx --repo https://kubernetes.github.io/ingress-nginx --namespace ingress-nginx --create-namespace
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+**2. Create the secrets** (they are not in the chart so they don't end up in git)
 
 ```bash
-$ npx @nestjs/observe link
+kubectl create secret generic mongodb --from-literal=authUri="mongodb+srv://.../auth" --from-literal=reservationsUri="mongodb+srv://.../reservations"
+kubectl create secret generic jwt --from-literal=secret="..."
+kubectl create secret generic stripe --from-literal=apiKey="sk_test_..."
+kubectl create secret generic google --from-literal=clientId="..." --from-literal=clientSecret="..." --from-literal=refreshToken="..." --from-literal=smtpUser="..."
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+**3. Deploy with Helm**
 
-Or do it by hand:
+GitHub Actions pushes the images to Docker Hub tagged with the commit SHA, so I deploy the commit I have checked out:
 
 ```bash
-$ pnpm install @nestjs/observe
+cd k8s
+helm upgrade --install reservo ./reservo --set image.tag=$(git rev-parse HEAD)
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+**4. Open the app**
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+Go to `http://localhost`. The Ingress sends `/api/...` to the services (and removes the `/api` part) and everything else to the frontend.
 
-## Resources
+| What               | URL                                                      |
+| ------------------ | -------------------------------------------------------- |
+| App                | http://localhost                                         |
+| API                | http://localhost/api/... (for example `/api/auth/login`) |
+| RabbitMQ dashboard | http://localhost:31672                                   |
 
-Check out a few resources that may come in handy when working with NestJS:
+Some useful commands:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+kubectl get pods
+kubectl logs -f deploy/reservations
+kubectl rollout restart deploy/notifications
+helm rollback reservo
+```
 
-## Support
+## Trying a booking
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Use Stripe test cards:
 
-## Stay in touch
+- `4242 4242 4242 4242` - payment succeeds, reservation is `Confirmed` and you get an email
+- `4000 0000 0000 0002` - card is declined, reservation is saved as `Payment failed`
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Any future date and any CVC work.
 
-## License
+## API
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+All routes need the `Authentication` cookie except sign up and log in. On Kubernetes add `/api` in front.
+
+| Method | Route               | What it does                                                             |
+| ------ | ------------------- | ------------------------------------------------------------------------ |
+| POST   | `/users`            | sign up                                                                  |
+| GET    | `/users/me`         | current user                                                             |
+| POST   | `/auth/login`       | log in (sets the cookie)                                                 |
+| POST   | `/auth/logout`      | log out (clears the cookie)                                              |
+| POST   | `/reservations`     | create a reservation and pay (`startDate`, `endDate`, `paymentMethodId`) |
+| GET    | `/reservations`     | my reservations (`?page=1&limit=10`)                                     |
+| GET    | `/reservations/:id` | one reservation                                                          |
+| PATCH  | `/reservations/:id` | change dates                                                             |
+| DELETE | `/reservations/:id` | delete a reservation                                                     |
+
+A user can only see and change their own reservations. Someone else's reservation returns 404.
+
+If you test with Postman over plain http, the cookie is `Secure` in production so Postman won't send it by itself. Copy it from the login response and add a `Cookie: Authentication=...` header.
+
+## Tests and CI
+
+```bash
+pnpm test       # unit tests
+pnpm lint       # oxlint
+```
+
+On every push and pull request GitHub Actions runs lint, tests and the build for all apps and the frontend. On a push to `main` it also builds the five Docker images and pushes them to Docker Hub. It needs these settings in the repo:
+
+- secret `DOCKERHUB_TOKEN`
+- variables `DOCKERHUB_USERNAME` and `STRIPE_PUBLISHABLE_KEY`
+
+## Things I would add next
+
+- A dead-letter queue for emails that fail too many times (right now they are dropped)
+- Stripe webhooks, so a payment that needs 3D Secure can finish later instead of failing
+- Refunds when a reservation is deleted
+- Persistent storage for RabbitMQ in Kubernetes
+- More tests, mostly e2e tests for the booking flow
