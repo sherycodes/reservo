@@ -5,6 +5,41 @@ export interface User {
   email: string;
 }
 
+export type ReservationStatus = 'pending' | 'success' | 'failed';
+
+export interface Reservation {
+  _id: string;
+  startDate: string;
+  endDate: string;
+  userId: string;
+  status: ReservationStatus;
+  invoiceId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Paginated<T> {
+  data: T[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface CreateReservationInput {
+  startDate: string;
+  endDate: string;
+  paymentMethodId: string;
+}
+
+export interface ReservationsTableProps {
+  reservations: Reservation[];
+  page: number;
+  totalPages: number;
+}
+
 export interface ApiErrorBody {
   message?: string | string[];
 }
