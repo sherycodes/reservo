@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: reservo
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /reservations
+            pathType: Prefix
+            backend:
+              service:
+                name: reservations
+                port:
+                  number: 3000
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: auth-http
+                port:
+                  number: 3001
+          - path: /users
+            pathType: Prefix
+            backend:
+              service:
+                name: auth-http
+                port:
+                  number: 3001
