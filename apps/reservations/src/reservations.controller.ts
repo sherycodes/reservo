@@ -32,25 +32,32 @@ export class ReservationsController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
-    return this.reservationsService.findOne(id);
+  findOne(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.reservationsService.findOne(id, user._id);
   }
 
   @Get()
-  findAll(@Query() query: PaginationQueryDto) {
-    return this.reservationsService.findAll(query);
+  findAll(@Query() query: PaginationQueryDto, @CurrentUser() user: AuthUser) {
+    return this.reservationsService.findAll(query, user._id);
   }
 
   @Patch(':id')
   update(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @Body() data: UpdateReservationDto,
+    @CurrentUser() user: AuthUser,
   ) {
-    return this.reservationsService.update(id, data);
+    return this.reservationsService.update(id, data, user._id);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
-    return this.reservationsService.remove(id);
+  remove(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.reservationsService.remove(id, user._id);
   }
 }

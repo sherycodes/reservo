@@ -104,15 +104,16 @@ export class ReservationsService {
     );
   }
 
-  findOne(_id: Types.ObjectId): Promise<Reservation> {
-    return this.reservationsRepository.findOne({ _id });
+  findOne(_id: Types.ObjectId, userId: string): Promise<Reservation> {
+    return this.reservationsRepository.findOne({ _id, userId });
   }
 
   async findAll(
     paginationQueryDto: PaginationQueryDto,
+    userId: string,
   ): Promise<PaginatedQueryResponse<Reservation>> {
     const { data, total } = await this.reservationsRepository.findAll(
-      {},
+      { userId },
       paginationQueryDto,
     );
     const result = {
@@ -130,17 +131,21 @@ export class ReservationsService {
   async update(
     _id: Types.ObjectId,
     updateReservationDto: UpdateReservationDto,
+    userId: string,
   ): Promise<Reservation> {
     const { startDate, endDate } = updateReservationDto;
 
     if (startDate === undefined && endDate === undefined) {
       return this.reservationsRepository.findOneAndUpdate(
-        { _id },
+        { _id, userId },
         updateReservationDto,
       );
     }
 
-    const reservation = await this.reservationsRepository.findOne({ _id });
+    const reservation = await this.reservationsRepository.findOne({
+      _id,
+      userId,
+    });
 
     const finalStartDate = startDate ?? reservation.startDate;
     const finalEndDate = endDate ?? reservation.endDate;
@@ -150,12 +155,12 @@ export class ReservationsService {
     }
 
     return this.reservationsRepository.findOneAndUpdate(
-      { _id },
+      { _id, userId },
       updateReservationDto,
     );
   }
 
-  remove(_id: Types.ObjectId): Promise<Reservation> {
-    return this.reservationsRepository.findOneAndDelete({ _id });
+  remove(_id: Types.ObjectId, userId: string): Promise<Reservation> {
+    return this.reservationsRepository.findOneAndDelete({ _id, userId });
   }
 }
