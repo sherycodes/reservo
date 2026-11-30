@@ -15,7 +15,7 @@ spec:
         app: auth
     spec:
       containers:
-        - image: sherycodes/auth:1.0.1
+        - image: sherycodes/auth:{{ .Values.image.tag }}
           name: auth
           imagePullPolicy: IfNotPresent
           ports:

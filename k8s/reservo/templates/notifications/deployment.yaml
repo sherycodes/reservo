@@ -15,7 +15,7 @@ spec:
         app: notifications
     spec:
       containers:
-        - image: sherycodes/notifications:1.0.1
+        - image: sherycodes/notifications:{{ .Values.image.tag }}
           name: notifications
           imagePullPolicy: IfNotPresent
           env:

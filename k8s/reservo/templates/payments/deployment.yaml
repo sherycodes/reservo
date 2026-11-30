@@ -15,7 +15,7 @@ spec:
         app: payments
     spec:
       containers:
-        - image: sherycodes/payments:1.0.1
+        - image: sherycodes/payments:{{ .Values.image.tag }}
           name: payments
           imagePullPolicy: IfNotPresent
           ports:

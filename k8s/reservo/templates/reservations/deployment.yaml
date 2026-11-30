@@ -15,7 +15,7 @@ spec:
         app: reservations
     spec:
       containers:
-        - image: sherycodes/reservations:1.0.1
+        - image: sherycodes/reservations:{{ .Values.image.tag }}
           name: reservations
           imagePullPolicy: IfNotPresent
           ports:
