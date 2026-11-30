@@ -1,2 +1,7 @@
 packages:
   - 'apps/*'
+  - frontend
+
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
