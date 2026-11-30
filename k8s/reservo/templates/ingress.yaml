@@ -1,30 +1,50 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: reservo
+  name: reservo-api
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: 'true'
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
 spec:
   ingressClassName: nginx
   rules:
     - http:
         paths:
-          - path: /reservations
-            pathType: Prefix
+          - path: /api/(reservations.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: reservations
                 port:
                   number: 3000
-          - path: /auth
-            pathType: Prefix
+          - path: /api/(auth.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: auth-http
                 port:
                   number: 3001
-          - path: /users
-            pathType: Prefix
+          - path: /api/(users.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: auth-http
                 port:
                   number: 3001
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: reservo-frontend
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 3000

@@ -22,6 +22,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build reservations && pnpm build auth && pnpm build payments && pnpm build notifications
+      - run: pnpm --filter frontend lint
+      - run: pnpm --filter frontend build
 
   images:
     needs: test
@@ -29,7 +31,17 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        app: [reservations, auth, payments, notifications]
+        include:
+          - app: reservations
+            dockerfile: apps/reservations/Dockerfile
+          - app: auth
+            dockerfile: apps/auth/Dockerfile
+          - app: payments
+            dockerfile: apps/payments/Dockerfile
+          - app: notifications
+            dockerfile: apps/notifications/Dockerfile
+          - app: frontend
+            dockerfile: frontend/Dockerfile
     steps:
       - uses: actions/checkout@v6
       - name: Sign in to Docker Hub
@@ -45,8 +57,10 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: apps/${{ matrix.app }}/Dockerfile
+          file: ${{ matrix.dockerfile }}
           target: production
+          build-args: |
+            NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${{ vars.STRIPE_PUBLISHABLE_KEY }}
           push: true
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/${{ matrix.app }}:${{ github.sha }}

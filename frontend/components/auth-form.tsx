@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getErrorMessage } from '@/lib/api';
 import { AuthFormProps } from '@/lib/types';
+import { CalendarCheck } from 'lucide-react';
 import { useState, type SubmitEvent } from 'react';
 
 export function AuthForm({
@@ -44,7 +45,18 @@ export function AuthForm({
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
+    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-16">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <div className="bg-primary text-primary-foreground flex size-11 items-center justify-center rounded-xl">
+          <CalendarCheck className="size-6" aria-hidden="true" />
+        </div>
+        <div>
+          <p className="text-3xl font-semibold tracking-tight">Reservo</p>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Book your stay and pay securely in seconds.
+          </p>
+        </div>
+      </div>
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>{title}</CardTitle>

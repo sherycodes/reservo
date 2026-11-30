@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-const API_URL = process.env.API_URL ?? 'http://localhost';
+const API_URL = process.env.API_URL ?? 'http://localhost/api';
 
 export async function serverGet<T>(path: string): Promise<T> {
   const cookieStore = await cookies();
