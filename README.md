@@ -2,7 +2,7 @@
 
 Reservo is a small booking app I built to learn microservices with NestJS. You sign up, pick your dates, pay with a card (Stripe test mode) and get a confirmation email.
 
-I followed Michael Guay's NestJS microservices course for the base, but I did some parts my own way. For example I used RabbitMQ only for notifications, I run Kubernetes locally instead of GCP and I added a Next.js frontend. I wrote down the reasons for the bigger choices in [DECISIONS.md](DECISIONS.md).
+I followed Michael Guay's NestJS microservices course for the base, but I did some parts my own way. For example, I used RabbitMQ only for notifications, I run Kubernetes locally instead of GCP, I added GitHub Actions, and I added a Next.js frontend. I wrote down the reasons for the bigger choices in [DECISIONS.md](DECISIONS.md).
 
 ## Screenshots
 
